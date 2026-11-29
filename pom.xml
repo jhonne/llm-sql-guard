@@ -11,7 +11,6 @@
 
     <name>llm-sql-guard</name>
     <description>Validates and restricts LLM-generated SQL before it reaches the database.</description>
-    <url>https://github.com/jhonne/llm-sql-guard</url>
 
     <licenses>
         <license>
