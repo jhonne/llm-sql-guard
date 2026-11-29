@@ -28,7 +28,7 @@
 
     <modules>
         <module>llm-sql-guard-core</module>
-        <!--M--><!--<module>llm-sql-guard-jdbc</module>-->
+        <module>llm-sql-guard-jdbc</module>
         <!--M--><!--<module>llm-sql-guard-spring-boot-starter</module>-->
         <!--M--><!--<module>examples</module>-->
     </modules>
