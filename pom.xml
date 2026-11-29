@@ -30,7 +30,7 @@
         <module>llm-sql-guard-core</module>
         <module>llm-sql-guard-jdbc</module>
         <module>llm-sql-guard-spring-boot-starter</module>
-        <!--M--><!--<module>examples</module>-->
+        <module>examples</module>
     </modules>
 
     <properties>

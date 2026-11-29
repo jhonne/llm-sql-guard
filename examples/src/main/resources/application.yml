@@ -1,0 +1,20 @@
+spring:
+  datasource:
+    # The example connects as llm_reader, a role that can only SELECT three tables (see compose.yaml).
+    url: jdbc:postgresql://localhost:5432/shop
+    username: llm_reader
+    password: reader
+
+llm-sql-guard:
+  allowed-tables:
+    - products
+  scoped-tables:
+    - orders
+    - customers
+  scope-column: tenant_id
+  max-rows: 200
+  statement-timeout: 3s
+  allowed-columns:
+    customers: [id, tenant_id, name, city]
+  blocked-functions:
+    - expensive_report
