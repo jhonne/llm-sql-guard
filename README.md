@@ -56,8 +56,9 @@ barrier.
    rejected those queries until the walker was fixed.
 10. **Scope filter.** For each configured scoped table, `<alias>.<column> = ?` is added to every
     query block that reads it: the outer query, CTE bodies, subqueries, `UNION` branches, `LATERAL`.
-    For the right side of a `LEFT JOIN` it goes into `ON` so the join keeps its meaning; elsewhere
-    it goes into `WHERE`, with the existing condition in parentheses. The value is returned as a bind
+    For a table on the right side of `LEFT JOIN ... ON` it goes into `ON` so the join keeps its
+    meaning; elsewhere, including `LEFT JOIN ... USING`, it goes into `WHERE`, with the existing
+    condition in parentheses (see the note on outer joins under limitations). The value is returned as a bind
     parameter, never written into the SQL.
 11. **LIMIT.** Added to the outermost query, or lowered to the cap. A computed limit becomes
     `LEAST(expr, cap)`.
@@ -247,9 +248,12 @@ What it is not:
   huge range is stopped by the statement timeout, not by the row cap.
 - **Scope covers only the tables you mark as scoped.** Allowed tables that are not scoped are
   shared by everyone.
-- **RIGHT and FULL joins:** a scoped table on the null-supplying side gets its filter in `WHERE`,
-  which can drop unmatched rows. That is safe (nothing leaks) but changes the result. `LEFT JOIN`
-  is handled.
+- **Outer joins:** only a scoped table directly on the right of `LEFT JOIN ... ON` gets its filter in
+  `ON`. On the null-supplying side of `LEFT JOIN ... USING`, `NATURAL LEFT JOIN`, `RIGHT JOIN`,
+  `FULL JOIN`, or a join inside parentheses, the filter goes into `WHERE`, which can drop unmatched
+  rows. That is safe (nothing leaks) but changes the result without an error. Reading the scoped
+  table through a subquery avoids it: `LEFT JOIN (SELECT * FROM orders) o USING (id)` is filtered
+  inside the subquery.
 - **Column allowlist:** an unqualified column must be allowed in every column-restricted table in
   scope, so some valid queries are rejected until the column is qualified.
 - **Fails closed on what it does not understand.** Known false positives: PostgreSQL escape strings
@@ -327,7 +331,9 @@ autenticação, nunca do modelo nem do corpo da requisição.
 **Limitações:** validação por parser pode errar, por isso as permissões do banco são a última
 barreira; só PostgreSQL; lista de funções bloqueadas nunca é completa; o `LIMIT` vale para a
 consulta externa (o timeout cuida do resto); só as tabelas marcadas como escopadas recebem o
-filtro; tabela escopada no lado opcional de `RIGHT`/`FULL JOIN` recebe o filtro no `WHERE`; a
+filtro; tabela escopada no lado opcional de `LEFT JOIN` com `USING`,
+`NATURAL LEFT JOIN`, `RIGHT JOIN`, `FULL JOIN` ou join entre parênteses recebe o filtro no `WHERE`, o
+que pode eliminar linhas sem par (não vaza nada, mas muda o resultado); a
 biblioteca rejeita o que não entende (por exemplo `E'O\'Brien'` e `TABLE nome`). Não substitui o
 princípio do menor privilégio.
 
